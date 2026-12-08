@@ -1,16 +1,32 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React from 'react';
+import {
+  StyleSheet,
+  Text,
+  TextStyle,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
+import { ScannedItem } from '../types/scanner';
 
 interface ScanResultOverlayProps {
   scanned: boolean;
-  scannedData: string | null;
+  scannedItem: ScannedItem | null;
   onReset: () => void;
+}
+
+interface Styles {
+  buttonContainer: ViewStyle;
+  button: ViewStyle;
+  text: TextStyle;
+  subText: TextStyle;
 }
 
 export function ScanResultOverlay({
   scanned,
-  scannedData,
+  scannedItem,
   onReset,
-}: ScanResultOverlayProps) {
+}: ScanResultOverlayProps): React.JSX.Element {
   return (
     <View style={styles.buttonContainer}>
       <TouchableOpacity
@@ -19,7 +35,9 @@ export function ScanResultOverlay({
         disabled={!scanned}
       >
         <Text style={styles.text}>
-          {scannedData ? `Last scanned: ${scannedData}` : 'Point camera at a code'}
+          {scannedItem
+            ? `Last scanned: ${scannedItem.data} (${scannedItem.type})`
+            : 'Point camera at a code'}
         </Text>
         {scanned && (
           <Text style={styles.subText}>Tap here to scan again</Text>
@@ -29,7 +47,7 @@ export function ScanResultOverlay({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create<Styles>({
   buttonContainer: {
     position: 'absolute',
     bottom: 64,

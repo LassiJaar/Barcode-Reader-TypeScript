@@ -1,15 +1,20 @@
 import { BarcodeScanningResult, useCameraPermissions } from 'expo-camera';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useState } from 'react';
+import { StyleSheet, View, ViewStyle } from 'react-native';
 
-import { PermissionView } from './components/PermissionView';
-import { ScannerView } from './components/ScannerView';
-import { ScanResultOverlay } from './components/ScanResultOverlay';
+import { PermissionView } from './src/components/PermissionView';
+import { ScannerView } from './src/components/ScannerView';
+import { ScanResultOverlay } from './src/components/ScanResultOverlay';
+import { ScannedItem } from './src/types/scanner';
 
-export default function App() {
+interface Styles {
+  container: ViewStyle;
+}
+
+export default function App(): React.JSX.Element {
   const [permission, requestPermission] = useCameraPermissions();
-  const [scanned, setScanned] = useState(false);
-  const [scannedData, setScannedData] = useState<string | null>(null);
+  const [scanned, setScanned] = useState<boolean>(false);
+  const [scannedItem, setScannedItem] = useState<ScannedItem | null>(null);
 
   if (!permission) {
     return <View />;
@@ -19,12 +24,16 @@ export default function App() {
     return <PermissionView onRequestPermission={requestPermission} />;
   }
 
-  const handleBarcodeScanned = ({ type, data }: BarcodeScanningResult) => {
+  const handleBarcodeScanned = ({ type, data }: BarcodeScanningResult): void => {
     setScanned(true);
-    setScannedData(`${data} (${type})`);
+    setScannedItem({
+      data,
+      type,
+      timestamp: new Date(),
+    });
   };
 
-  const handleReset = () => {
+  const handleReset = (): void => {
     setScanned(false);
   };
 
@@ -36,14 +45,14 @@ export default function App() {
       />
       <ScanResultOverlay
         scanned={scanned}
-        scannedData={scannedData}
+        scannedItem={scannedItem}
         onReset={handleReset}
       />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create<Styles>({
   container: {
     flex: 1,
     justifyContent: 'center',
